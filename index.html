@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أكاديمية المعرفة</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="feedback-toast" id="feedbackToast"></div>
+<div id="loadingOverlay" class="loading-overlay"><div class="spinner"></div><div class="loading-text">جاري التحميل...</div></div>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="screen active">
+<div class="auth-card animate-in">
+  <div class="logo-icon">🎓</div>
+  <div class="logo-title">أكاديمية المعرفة</div>
+  <div class="logo-sub">منصة التعلم الذكي المتخصصة</div>
+  <div class="role-tabs">
+    <button class="role-tab active" onclick="switchRole('student')">👨‍🎓 طالب</button>
+    <button class="role-tab" onclick="switchRole('admin')">👨‍💼 مسؤول</button>
+  </div>
+  <div id="loginError" class="error-msg"></div>
+  <div class="form-group"><label class="form-label">البريد الإلكتروني</label><input class="form-input" id="loginEmail" type="email" placeholder="example@email.com"></div>
+  <div class="form-group"><label class="form-label">كلمة المرور</label><input class="form-input" id="loginPass" type="password" placeholder="••••••••"></div>
+  <button class="btn-primary" onclick="doLogin()">تسجيل الدخول</button>
+  <div class="switch-link" id="regLink">ليس لديك حساب؟ <a onclick="showScreen('registerScreen')">إنشاء حساب جديد</a></div>
+</div>
+</div>
+
+<!-- REGISTER -->
+<div id="registerScreen" class="screen">
+<div class="auth-card animate-in">
+  <div class="logo-icon" style="width:52px;height:52px;font-size:26px;">🎓</div>
+  <div class="logo-title" style="font-size:21px;">إنشاء حساب طالب</div>
+  <div class="logo-sub">ستبدأ بالاختبار التشخيصي بعد التسجيل</div>
+  <div id="regError" class="error-msg"></div>
+  <div class="form-group"><label class="form-label">الاسم الكامل</label><input class="form-input" id="regName" type="text" placeholder="محمد أحمد"></div>
+  <div class="form-group"><label class="form-label">البريد الإلكتروني</label><input class="form-input" id="regEmail" type="email" placeholder="example@email.com"></div>
+  <div class="form-group"><label class="form-label">كلمة المرور</label><input class="form-input" id="regPass" type="password" placeholder="••••••••"></div>
+  <div class="form-group"><label class="form-label">العمر</label><input class="form-input" id="regAge" type="number" placeholder="22" min="10" max="60"></div>
+  <button class="btn-primary" onclick="doRegister()">التالي: بدء الاختبار ←</button>
+  <div class="switch-link" style="margin-top:14px;">لديك حساب؟ <a onclick="showScreen('loginScreen')">تسجيل الدخول</a></div>
+</div>
+</div>
+
+<!-- TEST -->
+<div id="testScreen" class="screen">
+<div class="test-header">
+  <div>
+    <div class="test-header-title">🧠 اختبار تطابق الأشكال المألوفة (MFFT)</div>
+    <div class="test-progress-info" id="testProg">السؤال 1</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;">
+    <div>
+      <div style="color:rgba(255,255,255,0.5);font-size:11px;margin-bottom:5px;text-align:center;">التقدم</div>
+      <div class="prog-wrap"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+    <div class="test-timer" id="testTimer">0.0s</div>
+  </div>
+</div>
+<div class="test-body">
+  <div class="intro-box" id="testIntro">
+    <div style="font-size:22px;flex-shrink:0;">📋</div>
+    <div class="intro-text"><strong>تعليمات:</strong> في كل سؤال ستجد صورة تحتوي على النموذج في الأعلى و8 خيارات مرقمة. اختر رقم الصورة المطابقة للنموذج تماماً. <strong>لن تنتقل للسؤال التالي إلا بعد الإجابة الصحيحة.</strong></div>
+  </div>
+  <div class="q-img-wrap"><img id="questionImg" src="" alt="سؤال الاختبار"></div>
+  <div class="ans-section">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div class="ans-label" style="margin-bottom:0;">اختر رقم الصورة المطابقة:</div>
+      <div class="tries-badge" id="triesBadge" style="display:none;">❌ <span id="triesCount">0</span> محاولة خاطئة</div>
+    </div>
+    <div class="ans-grid" id="answersGrid"></div>
+  </div>
+</div>
+</div>
+
+<!-- RESULT -->
+<div id="resultScreen" class="screen">
+<div class="result-card animate-in">
+  <div class="result-icon" id="rIcon"></div>
+  <div class="result-type" id="rType"></div>
+  <div class="result-desc" id="rDesc"></div>
+  <div class="result-stats">
+    <div class="stat-box"><div class="stat-val" id="rScore">0</div><div class="stat-lbl">صح من أول محاولة</div></div>
+    <div class="stat-box"><div class="stat-val" id="rTime">0s</div><div class="stat-lbl">متوسط الوقت</div></div>
+    <div class="stat-box"><div class="stat-val" id="rTries">0</div><div class="stat-lbl">إجمالي الأخطاء</div></div>
+  </div>
+  <div class="course-card">
+    <div class="course-card-lbl">الكورس الموصى به</div>
+    <div class="course-card-name" id="rCourse"></div>
+    <div class="course-card-desc" id="rCourseDesc"></div>
+  </div>
+  <button class="btn-go" onclick="goToDash()">الانتقال إلى لوحتي التعليمية 🚀</button>
+</div>
+</div>
+
+<!-- STUDENT DASH -->
+<div id="studentDash" class="screen">
+<nav class="dash-nav">
+  <div class="nav-brand"><div class="nav-icon">🎓</div>أكاديمية المعرفة</div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="sTab('home',this)">الرئيسية</button>
+    <button class="nav-link" onclick="sTab('courses',this)">كورساتي</button>
+    <button class="nav-link" onclick="sTab('results',this)">نتائجي</button>
+  </div>
+  <div class="nav-user">
+    <div class="nav-avatar" id="sAvatar">م</div>
+    <span id="sNavName">الطالب</span>
+    <button class="btn-logout" onclick="logout()">خروج</button>
+  </div>
+</nav>
+<div class="dash-content">
+  <div id="sTab-home" class="tab-panels active">
+    <div class="student-welcome">
+      <div>
+        <h2 style="font-size:23px;font-weight:900;" id="sWelcomeTitle">أهلاً 👋</h2>
+        <p style="color:rgba(255,255,255,0.6);margin-top:4px;" id="sWelcomeSub"></p>
+      </div>
+      <div class="welcome-badge">
+        <div class="welcome-badge-label">الكورس المخصص</div>
+        <div class="welcome-badge-value" id="sWelcomeCourse">—</div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-card-icon" style="background:#fff3d6;">📚</div><div><div class="stat-card-value">1</div><div class="stat-card-label">كورسات مسجلة</div></div></div>
+      <div class="stat-card"><div class="stat-card-icon" style="background:#e8f5e9;">✅</div><div><div class="stat-card-value" id="sCorrect">—</div><div class="stat-card-label">صح من أول محاولة</div></div></div>
+      <div class="stat-card"><div class="stat-card-icon" style="background:#e3f2fd;">⏱️</div><div><div class="stat-card-value" id="sAvgTime">—</div><div class="stat-card-label">متوسط الوقت</div></div></div>
+      <div class="stat-card"><div class="stat-card-icon" style="background:#fce4ec;">❌</div><div><div class="stat-card-value" id="sTries">—</div><div class="stat-card-label">مجموع الأخطاء</div></div></div>
+    </div>
+    <div class="section-title">🎯 الكورس المخصص لك</div>
+    <div class="courses-grid">
+      <div class="course-item">
+        <div class="course-item-icon" id="sCourseIcon" style="background:#fff3d6;">📖</div>
+        <div><div class="course-item-name" id="sCourseTitle">—</div><div class="course-item-desc" id="sCourseDesc">—</div></div>
+        <span class="badge badge-new" style="margin-right:auto;">موصى به</span>
+      </div>
+    </div>
+  </div>
+  <div id="sTab-courses" class="tab-panels">
+    <div class="dash-title">كورساتي</div>
+    <div class="dash-subtitle">الكورسات المخصصة بناءً على نتيجة الاختبار</div>
+    <div class="table-card"><table class="data-table"><thead><tr><th>الكورس</th><th>النوع</th><th>الوصف</th><th>الحالة</th></tr></thead><tbody id="sCoursesTable"></tbody></table></div>
+  </div>
+  <div id="sTab-results" class="tab-panels">
+    <div class="dash-title">نتائج الاختبار</div>
+    <div class="dash-subtitle">تفاصيل أدائك في اختبار تطابق الأشكال المألوفة</div>
+    <div class="table-card"><table class="data-table"><thead><tr><th>#</th><th>الشكل</th><th>محاولات خاطئة</th><th>الوقت</th><th>النتيجة</th></tr></thead><tbody id="sResultsTable"></tbody></table></div>
+  </div>
+</div>
+</div>
+
+<!-- ADMIN DASH -->
+<div id="adminDash" class="screen">
+<nav class="dash-nav">
+  <div class="nav-brand"><div class="nav-icon">🎓</div>لوحة المسؤول</div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="aTab('overview',this)">نظرة عامة</button>
+    <button class="nav-link" onclick="aTab('students',this)">الطلاب</button>
+    <button class="nav-link" onclick="aTab('questions',this)">الأسئلة</button>
+    <button class="nav-link" onclick="aTab('courses',this)">الكورسات</button>
+    <button class="nav-link" onclick="aTab('reports',this)">التقارير</button>
+  </div>
+  <div class="nav-user">
+    <div class="nav-avatar" style="background:#e74c3c;">A</div>
+    <span>المسؤول</span>
+    <button class="btn-logout" onclick="logout()">خروج</button>
+  </div>
+</nav>
+<div class="dash-content">
+  <div id="aTab-overview" class="tab-panels active">
+    <div class="dash-title">نظرة عامة</div>
+    <div class="dash-subtitle" id="aDate"></div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-card-icon" style="background:#e3f2fd;font-size:22px;">👨‍🎓</div><div><div class="stat-card-value" id="aTotalS">0</div><div class="stat-card-label">إجمالي الطلاب</div></div></div>
+      <div class="stat-card"><div class="stat-card-icon" style="background:#fce4ec;font-size:22px;">⚡</div><div><div class="stat-card-value" id="aFastS">0</div><div class="stat-card-label">متسرعون</div></div></div>
+      <div class="stat-card"><div class="stat-card-icon" style="background:#e8f5e9;font-size:22px;">🐢</div><div><div class="stat-card-value" id="aSlowS">0</div><div class="stat-card-label">متروّون</div></div></div>
+      <div class="stat-card"><div class="stat-card-icon" style="background:#fff3d6;font-size:22px;">❓</div><div><div class="stat-card-value" id="aTotalQ">0</div><div class="stat-card-label">أسئلة الاختبار</div></div></div>
+    </div>
+    <div class="section-title">📋 آخر الطلاب</div>
+    <div class="table-card"><table class="data-table"><thead><tr><th>الاسم</th><th>البريد</th><th>نوع التفكير</th><th>الأخطاء</th><th>الكورس</th><th>التاريخ</th><th>ورقة الإجابة</th></tr></thead><tbody id="aOverviewTable"></tbody></table></div>
+  </div>
+  <div id="aTab-students" class="tab-panels">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div><div class="dash-title">إدارة الطلاب</div><div class="dash-subtitle">جميع الطلاب المسجلين</div></div>
+      <button class="btn-add" onclick="openModal('addStudentModal')">+ إضافة طالب</button>
+    </div>
+    <div class="table-card"><table class="data-table"><thead><tr><th>#</th><th>الاسم</th><th>البريد</th><th>العمر</th><th>نوع التفكير</th><th>الأخطاء</th><th>الكورس</th><th>إجراءات</th></tr></thead><tbody id="aStudentsTable"></tbody></table></div>
+  </div>
+  <div id="aTab-questions" class="tab-panels">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div><div class="dash-title">إدارة أسئلة الاختبار</div><div class="dash-subtitle">أضف أو احذف أسئلة اختبار تطابق الأشكال</div></div>
+      <button class="btn-add" onclick="openModal('addQModal')">+ إضافة سؤال</button>
+    </div>
+    <div class="table-card"><table class="data-table"><thead><tr><th>#</th><th>اسم الشكل</th><th>معاينة</th><th>الإجابة الصحيحة</th><th>المصدر</th><th>إجراءات</th></tr></thead><tbody id="aQTable"></tbody></table></div>
+  </div>
+  <div id="aTab-courses" class="tab-panels">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div><div class="dash-title">إدارة الكورسات</div><div class="dash-subtitle">الكورسات المتاحة على المنصة</div></div>
+      <button class="btn-add" onclick="openModal('addCourseModal')">+ إضافة كورس</button>
+    </div>
+    <div class="table-card"><table class="data-table"><thead><tr><th>#</th><th>اسم الكورس</th><th>مناسب لـ</th><th>الوصف</th><th>الطلاب</th><th>إجراءات</th></tr></thead><tbody id="aCoursesTable"></tbody></table></div>
+  </div>
+  <div id="aTab-reports" class="tab-panels">
+    <div class="dash-title">التقارير</div>
+    <div class="dash-subtitle">تحليل نتائج الاختبارات التشخيصية</div>
+    <div class="stats-row" style="grid-template-columns:repeat(3,1fr);">
+      <div class="stat-card"><div class="stat-card-icon" style="background:#fce4ec;font-size:21px;">📊</div><div><div class="stat-card-value" id="aAvgTries">—</div><div class="stat-card-label">متوسط الأخطاء</div></div></div>
+      <div class="stat-card"><div class="stat-card-icon" style="background:#e3f2fd;font-size:21px;">⏱️</div><div><div class="stat-card-value" id="aAvgTime">—</div><div class="stat-card-label">متوسط وقت الإجابة</div></div></div>
+      <div class="stat-card"><div class="stat-card-icon" style="background:#e8f5e9;font-size:21px;">🏆</div><div><div class="stat-card-value" id="aTopCourse">—</div><div class="stat-card-label">الكورس الأكثر تخصيصاً</div></div></div>
+    </div>
+    <div class="section-title">📈 توزيع أنواع التفكير</div>
+    <div class="table-card" style="padding:26px;">
+      <div id="aChartArea" style="display:flex;align-items:flex-end;gap:24px;height:140px;justify-content:center;"></div>
+      <div style="display:flex;gap:18px;justify-content:center;margin-top:12px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:#7f8c9a;"><div style="width:12px;height:12px;background:#e74c3c;border-radius:3px;"></div>متسرعون</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:#7f8c9a;"><div style="width:12px;height:12px;background:#2ecc71;border-radius:3px;"></div>متروّون</div>
+      </div>
+    </div>
+    <div class="section-title">📋 تفاصيل نتائج الطلاب</div>
+    <div class="table-card"><table class="data-table"><thead><tr><th>الطالب</th><th>نوع التفكير</th><th>صح أول محاولة</th><th>الأخطاء</th><th>متوسط الوقت</th><th>الكورس</th></tr></thead><tbody id="aReportsTable"></tbody></table></div>
+  </div>
+</div>
+</div>
+
+<!-- ANSWER SHEET MODAL -->
+<div class="answer-sheet-overlay" id="answerSheetOverlay">
+  <div class="answer-sheet">
+    <div class="answer-sheet-header">
+      <div style="color:#e8a020;font-size:20px;font-weight:900;text-align:center;margin-bottom:4px;">ورقة إجابة اختبار تطابق الأشكال المألوفة</div>
+      <div style="color:rgba(255,255,255,0.5);font-size:12px;text-align:center;">Matching Familiar Figures Test (MFFT)</div>
+    </div>
+    <div class="answer-sheet-body">
+      <div class="as-info-grid">
+        <div class="as-info-cell"><div class="as-info-label">الاسم</div><div class="as-info-value" id="asName">—</div></div>
+        <div class="as-info-cell"><div class="as-info-label">التاريخ</div><div class="as-info-value" id="asDate">—</div></div>
+        <div class="as-info-cell"><div class="as-info-label">زمن البداية</div><div class="as-info-value" id="asStartTime">—</div></div>
+        <div class="as-info-cell"><div class="as-info-label">زمن النهاية</div><div class="as-info-value" id="asEndTime">—</div></div>
+      </div>
+      <table class="as-table">
+        <thead><tr><th style="width:40px;">م</th><th style="text-align:right;padding-right:12px;">المفردة</th><th>رقم الحل</th><th>زمن الاستجابة</th><th>عدد الأخطاء</th><th>ملاحظات</th></tr></thead>
+        <tbody id="asTableBody"></tbody>
+      </table>
+    </div>
+    <div class="as-footer">
+      <button class="btn-print" onclick="window.print()">🖨️ طباعة</button>
+      <button class="btn-close-sheet" onclick="closeAnswerSheet()">✕ إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="addStudentModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('addStudentModal')">✕</button>
+    <div class="modal-title">إضافة طالب جديد</div>
+    <input class="admin-input" id="nSName" placeholder="الاسم الكامل">
+    <input class="admin-input" id="nSEmail" type="email" placeholder="البريد الإلكتروني">
+    <input class="admin-input" id="nSPass" type="password" placeholder="كلمة المرور">
+    <input class="admin-input" id="nSAge" type="number" placeholder="العمر">
+    <button class="btn-add" style="width:100%;padding:12px;" onclick="addStudentAdmin()">إضافة</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addQModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('addQModal')">✕</button>
+    <div class="modal-title">➕ إضافة سؤال جديد</div>
+    <label style="font-size:13px;font-weight:700;color:#7f8c9a;display:block;margin-bottom:6px;">اسم الشكل</label>
+    <input class="admin-input" id="nQName" placeholder="مثال: الأسد">
+    <label style="font-size:13px;font-weight:700;color:#7f8c9a;display:block;margin:10px 0 6px;">صورة السؤال (الصفحة كاملة)</label>
+    <div class="q-upload-area" id="uploadArea" onclick="document.getElementById('qImgInput').click()">
+      <img id="qPreview" class="q-preview">
+      <div id="uploadText">
+        <div style="font-size:28px;margin-bottom:6px;">🖼️</div>
+        <div style="font-size:13px;font-weight:700;color:#7f8c9a;">انقر لرفع الصورة</div>
+        <div style="font-size:12px;color:#7f8c9a;margin-top:4px;">PNG أو JPG</div>
+      </div>
+    </div>
+    <input type="file" id="qImgInput" accept="image/*" style="display:none;" onchange="previewQImage(this)">
+    <label style="font-size:13px;font-weight:700;color:#7f8c9a;display:block;margin:10px 0 8px;">رقم الإجابة الصحيحة (1-8)</label>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;" id="correctBtnGrid"></div>
+    <button class="btn-add" style="width:100%;padding:12px;margin-top:16px;" onclick="addQuestion()">إضافة السؤال</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addCourseModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('addCourseModal')">✕</button>
+    <div class="modal-title">إضافة كورس جديد</div>
+    <input class="admin-input" id="nCName" placeholder="اسم الكورس">
+    <input class="admin-input" id="nCDesc" placeholder="وصف الكورس">
+    <select class="admin-input" id="nCType">
+      <option value="fast">للمتسرعين ⚡</option>
+      <option value="slow">للمتروّين 🎯</option>
+    </select>
+    <button class="btn-add" style="width:100%;padding:12px;" onclick="addCourse()">إضافة</button>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
